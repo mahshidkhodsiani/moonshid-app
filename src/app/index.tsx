@@ -1,832 +1,560 @@
 
-import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
-  ImageBackground,
-  Pressable,
+  RefreshControl,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+} from 'react-native';
 
-const API_URL = "https://moonshid.com/api/home.php";
+import SearchBar from '../components/SearchBar';
+import { fetchHome, type HomeData, type Singer, type Song } from '../lib/api';
 
-const SITE_LOGO = "https://moonshid.com/images/1.png";
-const HERO_IMAGE = "https://moonshid.com/images/2.png";
+const SITE_URL = 'https://moonshid.com/';
 
-const COLORS = {
-  primary: "#8b5cf6",
-  secondary: "#3b82f6",
-  accent: "#22c55e",
-  gold: "#fbbf24",
-  dark: "#0f172a",
-  darkLight: "#1e293b",
-  white: "#ffffff",
-  muted: "rgba(255,255,255,0.6)",
-};
+function getImageUrl(path: string | null) {
+  if (!path) return null;
 
-type Song = {
-  id: number;
-  title: string;
-  audio: string;
-  cover: string | null;
-  singer: {
-    id: number;
-    name: string;
-  };
-};
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
 
-type Singer = {
-  id: number;
-  name: string;
-  image: string | null;
-};
-
-type Stats = {
-  songs: number;
-  singers: number;
-};
-
-type HomeData = {
-  songs: Song[];
-  singers: Singer[];
-  stats: Stats | null;
-};
+  return `${SITE_URL}${path.replace(/^\/+/, '')}`;
+}
 
 export default function HomeScreen() {
-  const [songs, setSongs] = useState<Song[]>([]);
-  const [singers, setSingers] = useState<Singer[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
-
+  const [homeData, setHomeData] = useState<HomeData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
-  const [currentSong, setCurrentSong] = useState<Song | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const player = useAudioPlayer(null, {
-    updateInterval: 500,
-  });
-
-  const playerStatus = useAudioPlayerStatus(player);
-
-  async function loadHome() {
+  const loadHome = useCallback(async () => {
     try {
-      setLoading(true);
-      setError("");
+      setError(null);
 
-      const response = await fetch(API_URL);
+      const data = await fetchHome();
 
-      if (!response.ok) {
-        throw new Error("خطا در دریافت اطلاعات سایت");
-      }
-
-      const data: HomeData = await response.json();
-
-      setSongs(data.songs ?? []);
-      setSingers(data.singers ?? []);
-      setStats(data.stats ?? null);
+      setHomeData(data);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "ارتباط با سرور برقرار نشد"
-      );
+      console.error('Home API error:', err);
+      setError('دریافت اطلاعات با مشکل مواجه شد.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadHome();
-  }, []);
+  }, [loadHome]);
 
-  async function playSong(song: Song) {
-    try {
-      if (currentSong?.id === song.id) {
-        if (playerStatus.playing) {
-          player.pause();
-        } else {
-          player.play();
-        }
-        return;
-      }
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadHome();
+  };
 
-      setCurrentSong(song);
-
-      player.replace({
-        uri: song.audio,
-      });
-
-      player.play();
-    } catch {
-      setError("پخش این آهنگ با مشکل مواجه شد");
-    }
-  }
-
-  const filteredSongs = songs.filter((song) => {
-    const searchText = query.trim().toLowerCase();
-
-    if (!searchText) return true;
+  const renderSong = (song: Song) => {
+    const coverUrl = getImageUrl(song.cover);
 
     return (
-      song.title.toLowerCase().includes(searchText) ||
-      song.singer.name.toLowerCase().includes(searchText)
+      <View key={song.id} style={styles.songCard}>
+        {coverUrl ? (
+          <Image
+            source={{ uri: coverUrl }}
+            style={styles.songCover}
+          />
+        ) : (
+          <View style={[styles.songCover, styles.imagePlaceholder]}>
+            <Text style={styles.placeholderIcon}>♫</Text>
+          </View>
+        )}
+
+        <View style={styles.songInfo}>
+          <Text style={styles.songTitle} numberOfLines={1}>
+            {song.title}
+          </Text>
+
+          <Text style={styles.songSinger} numberOfLines={1}>
+            {song.singer?.name ?? 'خواننده نامشخص'}
+          </Text>
+        </View>
+
+        <View style={styles.playIcon}>
+          <Text style={styles.playIconText}>▶</Text>
+        </View>
+      </View>
     );
-  });
+  };
 
-  if (loading) {
+  const renderSinger = (singer: Singer) => {
+    const imageUrl = getImageUrl(singer.image);
+
     return (
-      <SafeAreaView style={styles.loadingContainer}>
-        <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
+      <View key={singer.id} style={styles.singerItem}>
+        {imageUrl ? (
+          <Image
+            source={{ uri: imageUrl }}
+            style={styles.singerImage}
+          />
+        ) : (
+          <View style={[styles.singerImage, styles.imagePlaceholder]}>
+            <Text style={styles.placeholderIcon}>♪</Text>
+          </View>
+        )}
 
-        <Image source={{ uri: SITE_LOGO }} style={styles.loadingLogo} />
-
-        <ActivityIndicator size="large" color={COLORS.accent} />
-
-        <Text style={styles.loadingText}>
-          در حال دریافت خاطرات شما...
+        <Text style={styles.singerName} numberOfLines={1}>
+          {singer.name}
         </Text>
-      </SafeAreaView>
+      </View>
     );
-  }
-
-  if (error && songs.length === 0) {
-    return (
-      <SafeAreaView style={styles.loadingContainer}>
-        <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
-
-        <Text style={styles.errorText}>{error}</Text>
-
-        <Pressable style={styles.retryButton} onPress={loadHome}>
-          <Text style={styles.retryButtonText}>تلاش دوباره</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
+  };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
+    <View style={styles.container}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#0d1b27"
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingBottom: currentSong ? 125 : 35,
-        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#37d6c0"
+            colors={['#37d6c0']}
+          />
+        }
       >
         {/* Header */}
         <View style={styles.header}>
-          <View style={styles.brand}>
-            <Image source={{ uri: SITE_LOGO }} style={styles.logo} />
-
-            <View>
-              <Text style={styles.brandTitle}>مونشید</Text>
-              <Text style={styles.brandSubtitle}>دنیایی از خاطرات</Text>
-            </View>
+          <View>
+            <Text style={styles.logo}>moonshid</Text>
+            <Text style={styles.headerSubtitle}>
+              دنیای موسیقی و خاطره‌ها
+            </Text>
           </View>
 
-          <Text style={styles.headerIcon}>♫</Text>
-        </View>
-
-        {/* Search */}
-        <View style={styles.searchContainer}>
-          <Text style={styles.searchIcon}>⌕</Text>
-
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="جستجوی آهنگ یا خواننده..."
-            placeholderTextColor="rgba(255,255,255,0.45)"
-            style={styles.searchInput}
-            textAlign="right"
-          />
-
-          {query.length > 0 && (
-            <Pressable onPress={() => setQuery("")}>
-              <Text style={styles.clearSearch}>×</Text>
-            </Pressable>
-          )}
+          <View style={styles.headerIcon}>
+            <Text style={styles.headerIconText}>♫</Text>
+          </View>
         </View>
 
         {/* Hero */}
-        <ImageBackground
-          source={{ uri: HERO_IMAGE }}
-          style={styles.hero}
-          imageStyle={styles.heroImage}
-        >
-          <View style={styles.heroOverlay}>
-            <Text style={styles.heroTitle}>مونشید</Text>
+        <View style={styles.hero}>
+          <Text style={styles.heroEyebrow}>
+            به دنیای مونشید خوش آمدید
+          </Text>
 
-            <Text style={styles.heroSubtitle}>
-              جایی برای موسیقی، خاطرات و نوستالژی
-            </Text>
+          <Text style={styles.heroTitle}>
+            خاطره‌هایت را
+            {'\n'}
+            دوباره زندگی کن
+          </Text>
 
-            <Text style={styles.heroDescription}>
-              دوباره به خاطرات شیرین گذشته سفر کن
-            </Text>
+          <Text style={styles.heroDescription}>
+            آهنگ‌ها و خواننده‌های خاطره‌انگیز را در مونشید پیدا کن.
+          </Text>
 
-            <Pressable
-              style={styles.heroButton}
-              onPress={() => playSong(songs[0])}
-              disabled={songs.length === 0}
-            >
-              <Text style={styles.heroButtonText}>
-                ▶  شنیدن جدیدترین آهنگ
-              </Text>
-            </Pressable>
-          </View>
-        </ImageBackground>
-
-        {/* Statistics */}
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>♫</Text>
-            <Text style={styles.statNumber}>
-              {stats?.songs ?? songs.length}
-            </Text>
-            <Text style={styles.statLabel}>آهنگ</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>♬</Text>
-            <Text style={styles.statNumber}>
-              {stats?.singers ?? singers.length}
-            </Text>
-            <Text style={styles.statLabel}>خواننده</Text>
-          </View>
-
-          <View style={styles.statCard}>
-            <Text style={styles.statIcon}>♡</Text>
-            <Text style={styles.statNumber}>نوستالژی</Text>
-            <Text style={styles.statLabel}>خاطرات ماندگار</Text>
+          <View style={styles.searchContainer}>
+            <SearchBar placeholder="جست‌وجوی آهنگ، خواننده یا آلبوم..." />
           </View>
         </View>
 
-        {/* Songs */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>آخرین آهنگ‌ها</Text>
-            <Text style={styles.sectionIcon}>♫</Text>
-          </View>
-
-          {filteredSongs.length === 0 ? (
-            <Text style={styles.emptyText}>
-              آهنگی با این مشخصات پیدا نشد.
+        {/* Loading */}
+        {loading && !homeData && (
+          <View style={styles.stateContainer}>
+            <ActivityIndicator size="large" color="#37d6c0" />
+            <Text style={styles.stateText}>
+              در حال دریافت اطلاعات...
             </Text>
-          ) : (
-            filteredSongs.map((song) => {
-              const isCurrent = currentSong?.id === song.id;
-              const isPlaying = isCurrent && playerStatus.playing;
-
-              return (
-                <Pressable
-                  key={song.id}
-                  style={[
-                    styles.songCard,
-                    isCurrent && styles.songCardActive,
-                  ]}
-                  onPress={() => playSong(song)}
-                >
-                  <Image
-                    source={{
-                      uri: song.cover || SITE_LOGO,
-                    }}
-                    style={styles.songCover}
-                  />
-
-                  <View style={styles.songInfo}>
-                    <Text style={styles.songTitle} numberOfLines={1}>
-                      {song.title}
-                    </Text>
-
-                    <Text style={styles.songSinger} numberOfLines={1}>
-                      {song.singer?.name ?? "خواننده نامشخص"}
-                    </Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.playButton,
-                      isCurrent && styles.playButtonActive,
-                    ]}
-                  >
-                    <Text style={styles.playButtonText}>
-                      {isPlaying ? "Ⅱ" : "▶"}
-                    </Text>
-                  </View>
-                </Pressable>
-              );
-            })
-          )}
-        </View>
-
-        {/* Singers */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>خوانندگان محبوب</Text>
-            <Text style={styles.sectionIcon}>♬</Text>
           </View>
+        )}
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.singersList}
-          >
-            {singers.map((singer) => (
-              <View key={singer.id} style={styles.singerCard}>
-                <Image
-                  source={{
-                    uri: singer.image || SITE_LOGO,
-                  }}
-                  style={styles.singerImage}
-                />
+        {/* Error */}
+        {error && !homeData && (
+          <View style={styles.stateContainer}>
+            <Text style={styles.errorText}>{error}</Text>
 
-                <Text style={styles.singerName} numberOfLines={2}>
-                  {singer.name}
+            <Text style={styles.retryText} onPress={loadHome}>
+              تلاش مجدد
+            </Text>
+          </View>
+        )}
+
+        {/* Home content */}
+        {homeData && (
+          <>
+            {/* Statistics */}
+            <View style={styles.statsContainer}>
+              <View style={styles.statCard}>
+                <Text style={styles.statNumber}>
+                  {homeData.stats.songs.toLocaleString('fa-IR')}
+                </Text>
+                <Text style={styles.statLabel}>آهنگ</Text>
+              </View>
+
+              <View style={styles.statDivider} />
+
+              <View style={styles.statCard}>
+                <Text style={styles.statNumber}>
+                  {homeData.stats.singers.toLocaleString('fa-IR')}
+                </Text>
+                <Text style={styles.statLabel}>خواننده</Text>
+              </View>
+            </View>
+
+            {/* Singers */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>خواننده‌ها</Text>
+                <Text style={styles.sectionSubtitle}>
+                  چهره‌های ماندگار موسیقی
                 </Text>
               </View>
-            ))}
-          </ScrollView>
-        </View>
+
+              {homeData.singers.length > 0 ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.singersList}
+                >
+                  {homeData.singers.map(renderSinger)}
+                </ScrollView>
+              ) : (
+                <Text style={styles.emptyText}>
+                  خواننده‌ای برای نمایش وجود ندارد.
+                </Text>
+              )}
+            </View>
+
+            {/* Songs */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>آهنگ‌ها</Text>
+                <Text style={styles.sectionSubtitle}>
+                  موسیقی‌هایی برای تمام خاطره‌ها
+                </Text>
+              </View>
+
+              {homeData.songs.length > 0 ? (
+                <View style={styles.songsList}>
+                  {homeData.songs.map(renderSong)}
+                </View>
+              ) : (
+                <Text style={styles.emptyText}>
+                  آهنگی برای نمایش وجود ندارد.
+                </Text>
+              )}
+            </View>
+          </>
+        )}
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Image source={{ uri: SITE_LOGO }} style={styles.footerLogo} />
-
-          <Text style={styles.footerTitle}>مونشید</Text>
-
+          <Text style={styles.footerLogo}>moonshid</Text>
           <Text style={styles.footerText}>
-            جایی برای موسیقی، خاطرات و نوستالژی
+            ساخته شده برای زنده نگه داشتن خاطره‌ها
           </Text>
-
           <Text style={styles.footerCopyright}>
             © Moonshid
           </Text>
         </View>
       </ScrollView>
-
-      {/* Mini Player */}
-      {currentSong && (
-        <View style={styles.miniPlayer}>
-          <Image
-            source={{
-              uri: currentSong.cover || SITE_LOGO,
-            }}
-            style={styles.miniCover}
-          />
-
-          <View style={styles.miniInfo}>
-            <Text style={styles.miniTitle} numberOfLines={1}>
-              {currentSong.title}
-            </Text>
-
-            <Text style={styles.miniSinger} numberOfLines={1}>
-              {currentSong.singer?.name}
-            </Text>
-          </View>
-
-          <Pressable
-            style={styles.miniPlayButton}
-            onPress={() => {
-              if (playerStatus.playing) {
-                player.pause();
-              } else {
-                player.play();
-              }
-            }}
-          >
-            <Text style={styles.miniPlayText}>
-              {playerStatus.playing ? "Ⅱ" : "▶"}
-            </Text>
-          </Pressable>
-        </View>
-      )}
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
-    backgroundColor: COLORS.dark,
-  },
-
-  loadingContainer: {
-    flex: 1,
-    backgroundColor: COLORS.dark,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 20,
-  },
-
-  loadingLogo: {
-    width: 85,
-    height: 85,
-    resizeMode: "contain",
-    borderRadius: 18,
-  },
-
-  loadingText: {
-    color: COLORS.white,
-    fontSize: 14,
-  },
-
-  errorText: {
-    color: "#ff7777",
-    fontSize: 15,
-    textAlign: "center",
-    marginHorizontal: 25,
-  },
-
-  retryButton: {
-    backgroundColor: COLORS.accent,
-    paddingHorizontal: 30,
-    paddingVertical: 12,
-    borderRadius: 25,
-  },
-
-  retryButtonText: {
-    color: COLORS.white,
-    fontWeight: "bold",
+    backgroundColor: '#0d1b27',
   },
 
   header: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-
-  brand: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 10,
+    paddingHorizontal: 22,
+    paddingTop: 18,
+    paddingBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
 
   logo: {
-    width: 43,
-    height: 43,
-    borderRadius: 10,
-    resizeMode: "contain",
+    color: '#ffffff',
+    fontSize: 27,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
 
-  brandTitle: {
-    color: COLORS.white,
-    fontSize: 21,
-    fontWeight: "900",
-    textAlign: "right",
-  },
-
-  brandSubtitle: {
-    color: COLORS.muted,
-    fontSize: 11,
-    textAlign: "right",
+  headerSubtitle: {
+    color: '#8295a5',
+    fontSize: 12,
+    marginTop: 3,
   },
 
   headerIcon: {
-    color: COLORS.gold,
-    fontSize: 32,
-  },
-
-  searchContainer: {
-    marginHorizontal: 18,
-    marginTop: 8,
-    marginBottom: 18,
-    height: 52,
-    borderRadius: 30,
+    width: 43,
+    height: 43,
+    borderRadius: 14,
+    backgroundColor: '#172c3b',
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
-    borderColor: "rgba(139,92,246,0.45)",
-    backgroundColor: COLORS.darkLight,
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    paddingHorizontal: 16,
+    borderColor: '#294252',
   },
 
-  searchIcon: {
-    color: COLORS.accent,
+  headerIconText: {
+    color: '#37d6c0',
     fontSize: 25,
-    marginLeft: 10,
-  },
-
-  searchInput: {
-    flex: 1,
-    color: COLORS.white,
-    fontSize: 13,
-    paddingVertical: 8,
-  },
-
-  clearSearch: {
-    color: COLORS.muted,
-    fontSize: 24,
-    paddingHorizontal: 5,
   },
 
   hero: {
-    height: 260,
     marginHorizontal: 16,
-    borderRadius: 22,
-    overflow: "hidden",
-    backgroundColor: COLORS.darkLight,
+    padding: 22,
+    paddingTop: 27,
+    borderRadius: 23,
+    backgroundColor: '#172b3b',
+    borderWidth: 1,
+    borderColor: '#294252',
   },
 
-  heroImage: {
-    borderRadius: 22,
-  },
-
-  heroOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(15,23,42,0.67)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 18,
+  heroEyebrow: {
+    color: '#37d6c0',
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 12,
+    textAlign: 'right',
   },
 
   heroTitle: {
-    color: COLORS.gold,
-    fontSize: 38,
-    fontWeight: "900",
-    marginBottom: 8,
-  },
-
-  heroSubtitle: {
-    color: COLORS.white,
-    fontSize: 15,
-    fontWeight: "bold",
-    textAlign: "center",
+    color: '#ffffff',
+    fontSize: 29,
+    fontWeight: '800',
+    lineHeight: 43,
+    textAlign: 'right',
   },
 
   heroDescription: {
-    color: "rgba(255,255,255,0.75)",
-    fontSize: 12,
-    marginTop: 8,
-  },
-
-  heroButton: {
-    backgroundColor: COLORS.accent,
-    paddingHorizontal: 23,
-    paddingVertical: 12,
-    borderRadius: 30,
-    marginTop: 20,
-  },
-
-  heroButtonText: {
-    color: COLORS.white,
-    fontWeight: "bold",
+    color: '#a4b4c0',
     fontSize: 13,
+    lineHeight: 23,
+    marginTop: 12,
+    textAlign: 'right',
+  },
+
+  searchContainer: {
+    marginTop: 22,
   },
 
   statsContainer: {
-    flexDirection: "row-reverse",
-    gap: 9,
+    flexDirection: 'row',
     marginHorizontal: 16,
-    marginTop: 18,
+    marginTop: 20,
+    paddingVertical: 18,
+    backgroundColor: '#142634',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#233d4d',
+    alignItems: 'center',
   },
 
   statCard: {
     flex: 1,
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
-    borderRadius: 15,
-    paddingVertical: 13,
-    alignItems: "center",
-  },
-
-  statIcon: {
-    color: COLORS.gold,
-    fontSize: 20,
+    alignItems: 'center',
   },
 
   statNumber: {
-    color: COLORS.gold,
-    fontSize: 19,
-    fontWeight: "900",
-    marginTop: 3,
+    color: '#37d6c0',
+    fontSize: 23,
+    fontWeight: '800',
   },
 
   statLabel: {
-    color: COLORS.muted,
-    fontSize: 10,
-    marginTop: 4,
+    color: '#a4b4c0',
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  statDivider: {
+    width: 1,
+    height: 38,
+    backgroundColor: '#294252',
   },
 
   section: {
-    marginTop: 28,
-    paddingHorizontal: 17,
+    marginTop: 30,
   },
 
   sectionHeader: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    marginBottom: 15,
-    gap: 9,
+    paddingHorizontal: 20,
+    marginBottom: 17,
+    alignItems: 'flex-end',
   },
 
   sectionTitle: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: "900",
-  },
-
-  sectionIcon: {
-    color: COLORS.accent,
-    fontSize: 22,
-  },
-
-  songCard: {
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.06)",
-    borderRadius: 15,
-    padding: 10,
-    marginBottom: 10,
-    gap: 12,
-  },
-
-  songCardActive: {
-    borderColor: COLORS.accent,
-    backgroundColor: "rgba(34,197,94,0.08)",
-  },
-
-  songCover: {
-    width: 53,
-    height: 53,
-    borderRadius: 11,
-    backgroundColor: COLORS.darkLight,
-  },
-
-  songInfo: {
-    flex: 1,
-    alignItems: "flex-end",
-  },
-
-  songTitle: {
-    color: COLORS.white,
-    fontSize: 13,
-    fontWeight: "bold",
-    textAlign: "right",
-  },
-
-  songSinger: {
-    color: COLORS.gold,
-    fontSize: 11,
-    marginTop: 6,
-    textAlign: "right",
-  },
-
-  playButton: {
-    width: 39,
-    height: 39,
-    borderRadius: 25,
-    backgroundColor: "rgba(34,197,94,0.15)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  playButtonActive: {
-    backgroundColor: COLORS.accent,
-  },
-
-  playButtonText: {
-    color: COLORS.white,
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-
-  emptyText: {
-    color: COLORS.muted,
-    textAlign: "center",
-    paddingVertical: 25,
-  },
-
-  singersList: {
-    flexDirection: "row-reverse",
-    gap: 13,
-    paddingBottom: 8,
-  },
-
-  singerCard: {
-    width: 105,
-    backgroundColor: "rgba(255,255,255,0.045)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.07)",
-    borderRadius: 15,
-    alignItems: "center",
-    padding: 12,
-  },
-
-  singerImage: {
-    width: 65,
-    height: 65,
-    borderRadius: 40,
-    borderWidth: 2,
-    borderColor: COLORS.gold,
-    backgroundColor: COLORS.darkLight,
-  },
-
-  singerName: {
-    color: COLORS.white,
-    fontSize: 11,
-    fontWeight: "bold",
-    marginTop: 9,
-    textAlign: "center",
-  },
-
-  footer: {
-    alignItems: "center",
-    marginTop: 38,
-    paddingVertical: 25,
-    backgroundColor: "rgba(0,0,0,0.18)",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.05)",
-  },
-
-  footerLogo: {
-    width: 45,
-    height: 45,
-    borderRadius: 10,
-    resizeMode: "contain",
-  },
-
-  footerTitle: {
-    color: COLORS.gold,
+    color: '#ffffff',
     fontSize: 19,
-    fontWeight: "900",
-    marginTop: 8,
+    fontWeight: '800',
   },
 
-  footerText: {
-    color: COLORS.muted,
+  sectionSubtitle: {
+    color: '#8295a5',
     fontSize: 11,
     marginTop: 5,
   },
 
+  singersList: {
+    paddingHorizontal: 16,
+    gap: 16,
+  },
+
+  singerItem: {
+    width: 91,
+    alignItems: 'center',
+  },
+
+  singerImage: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: '#233b4b',
+    borderWidth: 2,
+    borderColor: '#37d6c0',
+  },
+
+  singerName: {
+    color: '#dce6ec',
+    fontSize: 12,
+    marginTop: 9,
+    textAlign: 'center',
+    width: '100%',
+  },
+
+  songsList: {
+    paddingHorizontal: 16,
+    gap: 11,
+  },
+
+  songCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#142634',
+    padding: 11,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: '#233d4d',
+  },
+
+  songCover: {
+    width: 57,
+    height: 57,
+    borderRadius: 11,
+    backgroundColor: '#233b4b',
+  },
+
+  songInfo: {
+    flex: 1,
+    marginHorizontal: 12,
+    alignItems: 'flex-end',
+  },
+
+  songTitle: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: '700',
+    textAlign: 'right',
+  },
+
+  songSinger: {
+    color: '#8295a5',
+    fontSize: 11,
+    marginTop: 7,
+    textAlign: 'right',
+  },
+
+  playIcon: {
+    width: 35,
+    height: 35,
+    borderRadius: 12,
+    backgroundColor: '#193d43',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  playIconText: {
+    color: '#37d6c0',
+    fontSize: 13,
+  },
+
+  imagePlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  placeholderIcon: {
+    color: '#37d6c0',
+    fontSize: 25,
+  },
+
+  emptyText: {
+    color: '#8295a5',
+    textAlign: 'center',
+    paddingVertical: 20,
+    fontSize: 12,
+  },
+
+  stateContainer: {
+    padding: 35,
+    alignItems: 'center',
+    gap: 13,
+  },
+
+  stateText: {
+    color: '#a4b4c0',
+    fontSize: 13,
+  },
+
+  errorText: {
+    color: '#ff9a8b',
+    fontSize: 13,
+  },
+
+  retryText: {
+    color: '#37d6c0',
+    fontSize: 13,
+    fontWeight: '700',
+    padding: 8,
+  },
+
+  footer: {
+    marginTop: 40,
+    paddingVertical: 28,
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: '#233d4d',
+  },
+
+  footerLogo: {
+    color: '#37d6c0',
+    fontSize: 22,
+    fontWeight: '800',
+  },
+
+  footerText: {
+    color: '#8295a5',
+    fontSize: 11,
+    marginTop: 8,
+  },
+
   footerCopyright: {
-    color: "rgba(255,255,255,0.3)",
+    color: '#526979',
     fontSize: 10,
     marginTop: 15,
-  },
-
-  miniPlayer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: "#111c32",
-    borderTopWidth: 1,
-    borderTopColor: "rgba(34,197,94,0.35)",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexDirection: "row-reverse",
-    alignItems: "center",
-    gap: 12,
-  },
-
-  miniCover: {
-    width: 43,
-    height: 43,
-    borderRadius: 9,
-    backgroundColor: COLORS.darkLight,
-  },
-
-  miniInfo: {
-    flex: 1,
-    alignItems: "flex-end",
-  },
-
-  miniTitle: {
-    color: COLORS.white,
-    fontSize: 12,
-    fontWeight: "bold",
-  },
-
-  miniSinger: {
-    color: COLORS.gold,
-    fontSize: 10,
-    marginTop: 4,
-  },
-
-  miniPlayButton: {
-    width: 43,
-    height: 43,
-    borderRadius: 25,
-    backgroundColor: COLORS.accent,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  miniPlayText: {
-    color: COLORS.white,
-    fontSize: 18,
-    fontWeight: "bold",
   },
 });
