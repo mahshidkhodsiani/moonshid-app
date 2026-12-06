@@ -5,7 +5,7 @@ import {
     ActivityIndicator,
     Image,
     Keyboard,
-    Linking,
+    Alert,
     Pressable,
     ScrollView,
     StatusBar,
@@ -19,6 +19,7 @@ import {
     searchContent,
     type SearchResult,
 } from '../lib/api';
+import { useMoonshidPlayer } from '../components/AudioPlayerProvider';
 
 const SITE_URL = 'https://moonshid.com/';
 
@@ -48,6 +49,7 @@ export default function SearchScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
+  const { playSong } = useMoonshidPlayer();
 
   useEffect(() => {
     setQuery(initialQuery);
@@ -131,14 +133,46 @@ export default function SearchScreen() {
     setSearched(false);
   };
 
-  const openResult = async (item: SearchResult) => {
-    const targetUrl = `${SITE_URL}${item.url.replace(/^\/+/, '')}`;
+  const openResult = (item: SearchResult) => {
+    if (item.type === 'singer') {
+      const match = item.url.match(/[?&]id=(\d+)/);
+      const singerId = item.id ?? (match ? Number(match[1]) : 0);
 
-    try {
-      await Linking.openURL(targetUrl);
-    } catch (err) {
-      console.error('Open result error:', err);
+      if (singerId > 0) {
+        router.push({
+          pathname: '/singer/[id]',
+          params: {
+            id: String(singerId),
+            name: item.title,
+            image: item.image ?? '',
+          },
+        });
+      } else {
+        Alert.alert('خطا', 'شناسه این خواننده از سرور دریافت نشد.');
+      }
+      return;
     }
+
+    if (item.type === 'song') {
+      if (!item.audio) {
+        Alert.alert('فایل صوتی موجود نیست', 'برای این آهنگ هنوز آدرس فایل صوتی از سرور دریافت نشده است.');
+        return;
+      }
+
+      playSong({
+        id: item.id ?? 0,
+        title: item.title,
+        audio: item.audio,
+        image: item.image,
+        subtitle: item.subtitle,
+      });
+      return;
+    }
+
+    Alert.alert(
+      item.type === 'singer' ? 'خواننده' : 'آلبوم',
+      'در حال حاضر پخش مستقیم از این بخش فقط برای خود آهنگ‌ها فعال است. نام آهنگ را جست‌وجو کن و روی نتیجه آهنگ بزن.'
+    );
   };
 
   const renderResult = (item: SearchResult) => {
@@ -146,7 +180,7 @@ export default function SearchScreen() {
 
     return (
       <Pressable
-        key={`${item.type}-${item.url}`}
+        key={`${item.type}-${item.id ?? item.url}`}
         style={styles.resultCard}
         onPress={() => openResult(item)}
       >
@@ -232,9 +266,9 @@ export default function SearchScreen() {
       <View style={styles.header}>
         <Pressable
           style={styles.backButton}
-          onPress={() => router.back()}
+          onPress={() => router.replace('/')}
         >
-          <Text style={styles.backButtonText}>›</Text>
+          <Text style={styles.backButtonText}>خانه</Text>
         </Pressable>
 
         <View style={styles.headerInfo}>
@@ -325,7 +359,7 @@ export default function SearchScreen() {
             {renderGroups()}
 
             <Text style={styles.footerNote}>
-              برای مشاهده و ادامه، روی هر نتیجه بزن.
+              برای پخش، روی نتیجه‌ای که نوع آن آهنگ است بزن.
             </Text>
           </>
         )}
@@ -360,8 +394,9 @@ const styles = StyleSheet.create({
 
   backButtonText: {
     color: '#37d6c0',
-    fontSize: 30,
-    lineHeight: 34,
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: '700',
   },
 
   headerInfo: {

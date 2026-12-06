@@ -1,9 +1,11 @@
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
 import {
   ActivityIndicator,
   Image,
   RefreshControl,
+  Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -12,9 +14,12 @@ import {
 } from 'react-native';
 
 import SearchBar from '../components/SearchBar';
-import { fetchHome, type HomeData, type Singer, type Song } from '../lib/api';
+import { fetchHome, fetchLatestSongs, type HomeData, type Singer, type Song } from '../lib/api';
+import { useMoonshidPlayer } from '../components/AudioPlayerProvider';
 
 const SITE_URL = 'https://moonshid.com/';
+const SONGS_PER_PAGE = 20;
+const MAX_LATEST_SONGS = 100;
 
 function getImageUrl(path: string | null) {
   if (!path) return null;
@@ -31,14 +36,20 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [songsPage, setSongsPage] = useState(1);
+  const { playSong } = useMoonshidPlayer();
 
   const loadHome = useCallback(async () => {
     try {
       setError(null);
 
-      const data = await fetchHome();
+      const [data, latestSongs] = await Promise.all([
+        fetchHome(),
+        fetchLatestSongs(),
+      ]);
 
-      setHomeData(data);
+      setHomeData({ ...data, songs: latestSongs.slice(0, MAX_LATEST_SONGS) });
+      setSongsPage(1);
     } catch (err) {
       console.error('Home API error:', err);
       setError('دریافت اطلاعات با مشکل مواجه شد.');
@@ -57,11 +68,31 @@ export default function HomeScreen() {
     loadHome();
   };
 
+  const totalSongPages = Math.max(
+    1,
+    Math.ceil((homeData?.songs.length ?? 0) / SONGS_PER_PAGE)
+  );
+
+  const visibleSongs = useMemo(() => {
+    const songs = homeData?.songs ?? [];
+    const start = (songsPage - 1) * SONGS_PER_PAGE;
+    return songs.slice(start, start + SONGS_PER_PAGE);
+  }, [homeData?.songs, songsPage]);
+
+  const changeSongsPage = (page: number) => {
+    if (page < 1 || page > totalSongPages) return;
+    setSongsPage(page);
+  };
+
   const renderSong = (song: Song) => {
     const coverUrl = getImageUrl(song.cover);
 
     return (
-      <View key={song.id} style={styles.songCard}>
+      <Pressable
+        key={song.id}
+        style={styles.songCard}
+        onPress={() => playSong(song)}
+      >
         {coverUrl ? (
           <Image
             source={{ uri: coverUrl }}
@@ -86,7 +117,7 @@ export default function HomeScreen() {
         <View style={styles.playIcon}>
           <Text style={styles.playIconText}>▶</Text>
         </View>
-      </View>
+      </Pressable>
     );
   };
 
@@ -94,7 +125,11 @@ export default function HomeScreen() {
     const imageUrl = getImageUrl(singer.image);
 
     return (
-      <View key={singer.id} style={styles.singerItem}>
+      <Pressable
+        key={singer.id}
+        style={styles.singerItem}
+        onPress={() => router.push({ pathname: '/singer/[id]', params: { id: String(singer.id) } })}
+      >
         {imageUrl ? (
           <Image
             source={{ uri: imageUrl }}
@@ -109,7 +144,7 @@ export default function HomeScreen() {
         <Text style={styles.singerName} numberOfLines={1}>
           {singer.name}
         </Text>
-      </View>
+      </Pressable>
     );
   };
 
@@ -140,8 +175,16 @@ export default function HomeScreen() {
             </Text>
           </View>
 
-          <View style={styles.headerIcon}>
-            <Text style={styles.headerIconText}>♫</Text>
+          <View style={styles.headerActions}>
+            <Pressable
+              style={styles.singersNavButton}
+              onPress={() => router.push('/singers')}
+            >
+              <Text style={styles.singersNavText}>خواننده‌ها</Text>
+            </Pressable>
+            <View style={styles.headerIcon}>
+              <Text style={styles.headerIconText}>♫</Text>
+            </View>
           </View>
         </View>
 
@@ -243,9 +286,51 @@ export default function HomeScreen() {
               </View>
 
               {homeData.songs.length > 0 ? (
-                <View style={styles.songsList}>
-                  {homeData.songs.map(renderSong)}
-                </View>
+                <>
+                  <View style={styles.songsList}>
+                    {visibleSongs.map(renderSong)}
+                  </View>
+
+                  <View style={styles.pagination}>
+                    <Pressable
+                      style={[styles.pageArrow, songsPage === 1 && styles.pageDisabled]}
+                      disabled={songsPage === 1}
+                      onPress={() => changeSongsPage(songsPage - 1)}
+                    >
+                      <Text style={styles.pageArrowText}>بعدی</Text>
+                    </Pressable>
+
+                    <View style={styles.pageNumbers}>
+                      {Array.from({ length: totalSongPages }, (_, index) => index + 1).map((page) => (
+                        <Pressable
+                          key={page}
+                          onPress={() => changeSongsPage(page)}
+                          style={[styles.pageNumber, songsPage === page && styles.pageNumberActive]}
+                        >
+                          <Text style={[styles.pageNumberText, songsPage === page && styles.pageNumberTextActive]}>
+                            {page.toLocaleString('fa-IR')}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+
+                    <Pressable
+                      style={[styles.pageArrow, songsPage === totalSongPages && styles.pageDisabled]}
+                      disabled={songsPage === totalSongPages}
+                      onPress={() => changeSongsPage(songsPage + 1)}
+                    >
+                      <Text style={styles.pageArrowText}>قبلی</Text>
+                    </Pressable>
+                  </View>
+
+                  <Text style={styles.paginationCaption}>
+                    نمایش {(Math.min((songsPage - 1) * SONGS_PER_PAGE + 1, homeData.songs.length)).toLocaleString('fa-IR')}
+                    {' تا '}
+                    {(Math.min(songsPage * SONGS_PER_PAGE, homeData.songs.length)).toLocaleString('fa-IR')}
+                    {' از '}
+                    {homeData.songs.length.toLocaleString('fa-IR')} آهنگ آخر
+                  </Text>
+                </>
               ) : (
                 <Text style={styles.emptyText}>
                   آهنگی برای نمایش وجود ندارد.
@@ -296,6 +381,27 @@ const styles = StyleSheet.create({
     color: '#8295a5',
     fontSize: 12,
     marginTop: 3,
+  },
+
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+
+  singersNavButton: {
+    backgroundColor: '#193d43',
+    borderColor: '#2c7774',
+    borderWidth: 1,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    borderRadius: 13,
+  },
+
+  singersNavText: {
+    color: '#37d6c0',
+    fontSize: 12,
+    fontWeight: '800',
   },
 
   headerIcon: {
@@ -530,6 +636,76 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     padding: 8,
+  },
+
+  pagination: {
+    marginTop: 22,
+    marginHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 7,
+  },
+
+  pageNumbers: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+
+  pageNumber: {
+    width: 34,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: '#142634',
+    borderWidth: 1,
+    borderColor: '#294252',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  pageNumberActive: {
+    backgroundColor: '#193d43',
+    borderColor: '#37d6c0',
+  },
+
+  pageNumberText: {
+    color: '#a4b4c0',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+
+  pageNumberTextActive: {
+    color: '#37d6c0',
+  },
+
+  pageArrow: {
+    minWidth: 48,
+    height: 36,
+    paddingHorizontal: 9,
+    borderRadius: 11,
+    backgroundColor: '#193d43',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  pageArrowText: {
+    color: '#37d6c0',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+
+  pageDisabled: {
+    opacity: 0.35,
+  },
+
+  paginationCaption: {
+    color: '#8295a5',
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: 12,
   },
 
   footer: {
