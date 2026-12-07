@@ -36,7 +36,8 @@
           "imageWidth": 150
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
