@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
@@ -91,7 +92,7 @@ export default function HomeScreen() {
       <Pressable
         key={song.id}
         style={styles.songCard}
-        onPress={() => playSong(song)}
+        onPress={() => playSong(song, homeData?.songs ?? [song])}
       >
         {coverUrl ? (
           <Image
@@ -128,7 +129,7 @@ export default function HomeScreen() {
       <Pressable
         key={singer.id}
         style={styles.singerItem}
-        onPress={() => router.push({ pathname: '/singer/[id]', params: { id: String(singer.id) } })}
+        onPress={() => router.push({ pathname: '/singer/[id]', params: { id: String(singer.id), name: singer.name, image: singer.image ?? '' } })}
       >
         {imageUrl ? (
           <Image
@@ -149,10 +150,10 @@ export default function HomeScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <LinearGradient colors={['#0f172a', '#1e293b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.container}>
       <StatusBar
         barStyle="light-content"
-        backgroundColor="#0d1b27"
+        backgroundColor="#0f172a"
       />
 
       <ScrollView
@@ -161,8 +162,8 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#37d6c0"
-            colors={['#37d6c0']}
+            tintColor="#22c55e"
+            colors={['#22c55e']}
           />
         }
       >
@@ -212,7 +213,7 @@ export default function HomeScreen() {
         {/* Loading */}
         {loading && !homeData && (
           <View style={styles.stateContainer}>
-            <ActivityIndicator size="large" color="#37d6c0" />
+            <ActivityIndicator size="large" color="#22c55e" />
             <Text style={styles.stateText}>
               در حال دریافت اطلاعات...
             </Text>
@@ -351,14 +352,14 @@ export default function HomeScreen() {
           </Text>
         </View>
       </ScrollView>
-    </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0d1b27',
+    backgroundColor: '#0f172a',
   },
 
   header: {
@@ -378,7 +379,7 @@ const styles = StyleSheet.create({
   },
 
   headerSubtitle: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 12,
     marginTop: 3,
   },
@@ -390,8 +391,8 @@ const styles = StyleSheet.create({
   },
 
   singersNavButton: {
-    backgroundColor: '#193d43',
-    borderColor: '#2c7774',
+    backgroundColor: '#14532d',
+    borderColor: 'rgba(34,197,94,0.28)',
     borderWidth: 1,
     paddingHorizontal: 13,
     paddingVertical: 11,
@@ -399,7 +400,7 @@ const styles = StyleSheet.create({
   },
 
   singersNavText: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 12,
     fontWeight: '800',
   },
@@ -408,15 +409,15 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 14,
-    backgroundColor: '#172c3b',
+    backgroundColor: '#1e293b',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#294252',
+    borderColor: '#334155',
   },
 
   headerIconText: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 25,
   },
 
@@ -425,13 +426,13 @@ const styles = StyleSheet.create({
     padding: 22,
     paddingTop: 27,
     borderRadius: 23,
-    backgroundColor: '#172b3b',
+    backgroundColor: '#1e293b',
     borderWidth: 1,
-    borderColor: '#294252',
+    borderColor: '#334155',
   },
 
   heroEyebrow: {
-    color: '#37d6c0',
+    color: '#8b5cf6',
     fontSize: 12,
     fontWeight: '600',
     marginBottom: 12,
@@ -447,7 +448,7 @@ const styles = StyleSheet.create({
   },
 
   heroDescription: {
-    color: '#a4b4c0',
+    color: '#cbd5e1',
     fontSize: 13,
     lineHeight: 23,
     marginTop: 12,
@@ -463,10 +464,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 20,
     paddingVertical: 18,
-    backgroundColor: '#142634',
+    backgroundColor: '#1e293b',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#233d4d',
+    borderColor: '#334155',
     alignItems: 'center',
   },
 
@@ -476,13 +477,13 @@ const styles = StyleSheet.create({
   },
 
   statNumber: {
-    color: '#37d6c0',
+    color: '#fbbf24',
     fontSize: 23,
     fontWeight: '800',
   },
 
   statLabel: {
-    color: '#a4b4c0',
+    color: '#cbd5e1',
     fontSize: 12,
     marginTop: 5,
   },
@@ -490,7 +491,7 @@ const styles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 38,
-    backgroundColor: '#294252',
+    backgroundColor: '#334155',
   },
 
   section: {
@@ -510,7 +511,7 @@ const styles = StyleSheet.create({
   },
 
   sectionSubtitle: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 11,
     marginTop: 5,
   },
@@ -529,9 +530,9 @@ const styles = StyleSheet.create({
     width: 78,
     height: 78,
     borderRadius: 39,
-    backgroundColor: '#233b4b',
+    backgroundColor: '#1e293b',
     borderWidth: 2,
-    borderColor: '#37d6c0',
+    borderColor: '#fbbf24',
   },
 
   singerName: {
@@ -550,18 +551,18 @@ const styles = StyleSheet.create({
   songCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#142634',
+    backgroundColor: '#1e293b',
     padding: 11,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#233d4d',
+    borderColor: '#334155',
   },
 
   songCover: {
     width: 57,
     height: 57,
     borderRadius: 11,
-    backgroundColor: '#233b4b',
+    backgroundColor: '#1e293b',
   },
 
   songInfo: {
@@ -578,7 +579,7 @@ const styles = StyleSheet.create({
   },
 
   songSinger: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 11,
     marginTop: 7,
     textAlign: 'right',
@@ -588,13 +589,13 @@ const styles = StyleSheet.create({
     width: 35,
     height: 35,
     borderRadius: 12,
-    backgroundColor: '#193d43',
+    backgroundColor: '#14532d',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   playIconText: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 13,
   },
 
@@ -604,12 +605,12 @@ const styles = StyleSheet.create({
   },
 
   placeholderIcon: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 25,
   },
 
   emptyText: {
-    color: '#8295a5',
+    color: '#94a3b8',
     textAlign: 'center',
     paddingVertical: 20,
     fontSize: 12,
@@ -622,7 +623,7 @@ const styles = StyleSheet.create({
   },
 
   stateText: {
-    color: '#a4b4c0',
+    color: '#cbd5e1',
     fontSize: 13,
   },
 
@@ -632,7 +633,7 @@ const styles = StyleSheet.create({
   },
 
   retryText: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 13,
     fontWeight: '700',
     padding: 8,
@@ -659,26 +660,26 @@ const styles = StyleSheet.create({
     width: 34,
     height: 36,
     borderRadius: 11,
-    backgroundColor: '#142634',
+    backgroundColor: '#1e293b',
     borderWidth: 1,
-    borderColor: '#294252',
+    borderColor: '#334155',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   pageNumberActive: {
-    backgroundColor: '#193d43',
-    borderColor: '#37d6c0',
+    backgroundColor: '#14532d',
+    borderColor: '#fbbf24',
   },
 
   pageNumberText: {
-    color: '#a4b4c0',
+    color: '#cbd5e1',
     fontSize: 12,
     fontWeight: '700',
   },
 
   pageNumberTextActive: {
-    color: '#37d6c0',
+    color: '#22c55e',
   },
 
   pageArrow: {
@@ -686,13 +687,13 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 9,
     borderRadius: 11,
-    backgroundColor: '#193d43',
+    backgroundColor: '#14532d',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   pageArrowText: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -702,7 +703,7 @@ const styles = StyleSheet.create({
   },
 
   paginationCaption: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 10,
     textAlign: 'center',
     marginTop: 12,
@@ -713,17 +714,17 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#233d4d',
+    borderTopColor: '#334155',
   },
 
   footerLogo: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 22,
     fontWeight: '800',
   },
 
   footerText: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 11,
     marginTop: 8,
   },

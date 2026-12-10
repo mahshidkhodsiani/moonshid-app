@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -45,7 +46,7 @@ export default function SingersScreen() {
       } catch (e) {
         if (!controller.signal.aborted) {
           console.error('Singers list error:', e);
-          setError('خواننده‌ها دریافت نشدند. مطمئن شو فایل singers-api.php روی سایت قرار گرفته است.');
+          setError('دریافت فهرست خواننده‌ها ناموفق بود. اتصال API را بررسی کن.');
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -88,8 +89,8 @@ export default function SingersScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0d1b27" />
+    <LinearGradient colors={['#0f172a', '#1e293b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
       <View style={styles.header}>
         <Pressable style={styles.homeButton} onPress={() => router.replace('/')}>
           <Text style={styles.homeButtonText}>⌂ خانه</Text>
@@ -103,7 +104,7 @@ export default function SingersScreen() {
           value={query}
           onChangeText={changeQuery}
           placeholder="جست‌وجوی نام خواننده..."
-          placeholderTextColor="#8295a5"
+          placeholderTextColor="#94a3b8"
           style={styles.searchInput}
           textAlign="right"
           returnKeyType="search"
@@ -122,7 +123,7 @@ export default function SingersScreen() {
 
       {loading ? (
         <View style={styles.state}>
-          <ActivityIndicator size="large" color="#37d6c0" />
+          <ActivityIndicator size="large" color="#22c55e" />
           <Text style={styles.muted}>در حال دریافت خواننده‌ها...</Text>
         </View>
       ) : error ? (
@@ -167,41 +168,41 @@ export default function SingersScreen() {
           </Text>
         </ScrollView>
       )}
-    </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0d1b27' },
+  container: { flex: 1, backgroundColor: '#0f172a' },
   header: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 17, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  homeButton: { backgroundColor: '#193d43', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11 },
-  homeButtonText: { color: '#37d6c0', fontSize: 12, fontWeight: '700' },
+  homeButton: { backgroundColor: '#14532d', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11 },
+  homeButtonText: { color: '#22c55e', fontSize: 12, fontWeight: '700' },
   headerTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  searchBox: { marginHorizontal: 16, marginBottom: 20, minHeight: 52, borderRadius: 15, backgroundColor: '#172b3b', borderWidth: 1, borderColor: '#294252', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13 },
-  searchIcon: { color: '#37d6c0', fontSize: 24, marginRight: 9 },
+  searchBox: { marginHorizontal: 16, marginBottom: 20, minHeight: 52, borderRadius: 15, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13 },
+  searchIcon: { color: '#8b5cf6', fontSize: 24, marginRight: 9 },
   searchInput: { flex: 1, color: '#fff', fontSize: 13, paddingVertical: 12 },
   clearButton: { paddingHorizontal: 8, paddingVertical: 3 },
-  clearText: { color: '#a4b4c0', fontSize: 22 },
+  clearText: { color: '#cbd5e1', fontSize: 22 },
   resultHeader: { paddingHorizontal: 18, marginBottom: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   resultTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
-  resultCount: { color: '#8295a5', fontSize: 11 },
+  resultCount: { color: '#94a3b8', fontSize: 11 },
   content: { paddingHorizontal: 14, paddingBottom: 35 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 },
-  singerCard: { width: '48%', backgroundColor: '#142634', borderRadius: 16, borderWidth: 1, borderColor: '#233d4d', alignItems: 'center', padding: 14, marginBottom: 2 },
-  singerImage: { width: 82, height: 82, borderRadius: 41, backgroundColor: '#233b4b', borderWidth: 1, borderColor: '#37d6c0' },
+  singerCard: { width: '48%', backgroundColor: '#1e293b', borderRadius: 16, borderWidth: 1, borderColor: '#334155', alignItems: 'center', padding: 14, marginBottom: 2 },
+  singerImage: { width: 82, height: 82, borderRadius: 41, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#fbbf24' },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
-  placeholderIcon: { color: '#37d6c0', fontSize: 28 },
+  placeholderIcon: { color: '#22c55e', fontSize: 28 },
   singerName: { color: '#fff', fontSize: 13, fontWeight: '800', marginTop: 10, textAlign: 'center' },
-  openText: { color: '#37d6c0', fontSize: 10, marginTop: 6 },
+  openText: { color: '#22c55e', fontSize: 10, marginTop: 6 },
   state: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 25, gap: 13 },
-  muted: { color: '#8295a5', textAlign: 'center', fontSize: 12, paddingVertical: 20 },
+  muted: { color: '#94a3b8', textAlign: 'center', fontSize: 12, paddingVertical: 20 },
   error: { color: '#ff9a8b', textAlign: 'center', fontSize: 12, lineHeight: 22 },
-  retryButton: { backgroundColor: '#193d43', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
-  retryText: { color: '#37d6c0', fontWeight: '700' },
+  retryButton: { backgroundColor: '#14532d', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
+  retryText: { color: '#22c55e', fontWeight: '700' },
   pagination: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 22, gap: 8 },
-  pageButton: { backgroundColor: '#193d43', paddingHorizontal: 13, paddingVertical: 11, borderRadius: 11 },
-  pageButtonText: { color: '#37d6c0', fontSize: 11, fontWeight: '800' },
+  pageButton: { backgroundColor: '#14532d', paddingHorizontal: 13, paddingVertical: 11, borderRadius: 11 },
+  pageButtonText: { color: '#22c55e', fontSize: 11, fontWeight: '800' },
   disabled: { opacity: 0.35 },
   pageInfo: { color: '#fff', fontSize: 11, fontWeight: '700' },
-  paginationCaption: { color: '#8295a5', textAlign: 'center', fontSize: 10, marginTop: 13 },
+  paginationCaption: { color: '#94a3b8', textAlign: 'center', fontSize: 10, marginTop: 13 },
 });

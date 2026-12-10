@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -257,10 +258,10 @@ export default function SearchScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <LinearGradient colors={['#0f172a', '#1e293b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.container}>
       <StatusBar
         barStyle="light-content"
-        backgroundColor="#0d1b27"
+        backgroundColor="#0f172a"
       />
 
       <View style={styles.header}>
@@ -287,7 +288,7 @@ export default function SearchScreen() {
           onChangeText={setQuery}
           onSubmitEditing={handleSubmit}
           placeholder="چی گوش کنیم؟"
-          placeholderTextColor="#718696"
+          placeholderTextColor="#94a3b8"
           style={styles.searchInput}
           returnKeyType="search"
           autoCorrect={false}
@@ -321,7 +322,7 @@ export default function SearchScreen() {
 
         {loading && (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#37d6c0" />
+            <ActivityIndicator size="large" color="#22c55e" />
             <Text style={styles.loadingText}>در حال جست‌وجو...</Text>
           </View>
         )}
@@ -364,14 +365,14 @@ export default function SearchScreen() {
           </>
         )}
       </ScrollView>
-    </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0d1b27',
+    backgroundColor: '#0f172a',
   },
 
   header: {
@@ -387,13 +388,13 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 14,
-    backgroundColor: '#172c3b',
+    backgroundColor: '#1e293b',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   backButtonText: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 12,
     lineHeight: 18,
     fontWeight: '700',
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
   },
 
   headerSubtitle: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 11,
     marginTop: 5,
   },
@@ -420,16 +421,16 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     height: 55,
     borderRadius: 16,
-    backgroundColor: '#172c3b',
+    backgroundColor: '#1e293b',
     borderWidth: 1,
-    borderColor: '#294252',
+    borderColor: '#334155',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
   },
 
   searchIcon: {
-    color: '#37d6c0',
+    color: '#8b5cf6',
     fontSize: 29,
     marginRight: 10,
   },
@@ -447,7 +448,7 @@ const styles = StyleSheet.create({
   },
 
   clearButtonText: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 25,
   },
 
@@ -464,7 +465,7 @@ const styles = StyleSheet.create({
   },
 
   messageIcon: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 48,
     marginBottom: 12,
   },
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
   },
 
   messageDescription: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 12,
     marginTop: 9,
     lineHeight: 22,
@@ -491,7 +492,7 @@ const styles = StyleSheet.create({
   },
 
   loadingText: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 12,
   },
 
@@ -503,20 +504,20 @@ const styles = StyleSheet.create({
 
   retryButton: {
     marginTop: 16,
-    backgroundColor: '#193d43',
+    backgroundColor: '#14532d',
     paddingHorizontal: 22,
     paddingVertical: 11,
     borderRadius: 12,
   },
 
   retryButtonText: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 12,
     fontWeight: '700',
   },
 
   resultsHeading: {
-    color: '#a4b4c0',
+    color: '#cbd5e1',
     fontSize: 12,
     textAlign: 'right',
     marginBottom: 23,
@@ -540,7 +541,7 @@ const styles = StyleSheet.create({
   },
 
   sectionCount: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 10,
   },
 
@@ -550,9 +551,9 @@ const styles = StyleSheet.create({
 
   resultCard: {
     minHeight: 76,
-    backgroundColor: '#142634',
+    backgroundColor: '#1e293b',
     borderWidth: 1,
-    borderColor: '#233d4d',
+    borderColor: '#334155',
     borderRadius: 15,
     padding: 10,
     flexDirection: 'row',
@@ -563,7 +564,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 11,
-    backgroundColor: '#233b4b',
+    backgroundColor: '#1e293b',
   },
 
   singerImage: {
@@ -576,7 +577,7 @@ const styles = StyleSheet.create({
   },
 
   placeholderIcon: {
-    color: '#37d6c0',
+    color: '#22c55e',
     fontSize: 23,
   },
 
@@ -594,7 +595,7 @@ const styles = StyleSheet.create({
   },
 
   resultSubtitle: {
-    color: '#8295a5',
+    color: '#94a3b8',
     fontSize: 11,
     marginTop: 7,
     textAlign: 'right',

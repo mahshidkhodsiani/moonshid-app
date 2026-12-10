@@ -12,7 +12,7 @@ import {
     View,
 } from 'react-native';
 
-const SEARCH_API = 'https://moonshid.com/search-api.php?q=';
+const SEARCH_API = 'https://moonshid.com/moonshidapp/search-api.php?q=';
 const SITE_URL = 'https://moonshid.com/';
 
 type SearchResult = {

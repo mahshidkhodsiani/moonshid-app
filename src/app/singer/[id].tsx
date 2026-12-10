@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -63,7 +64,7 @@ export default function SingerScreen() {
   const renderSong = (song: Song) => {
     const cover = getImageUrl(song.cover);
     return (
-      <Pressable key={song.id} style={styles.songCard} onPress={() => playSong(song)}>
+      <Pressable key={song.id} style={styles.songCard} onPress={() => playSong(song, data?.songs ?? [song])}>
         {cover ? (
           <Image source={{ uri: cover }} style={styles.songCover} />
         ) : (
@@ -84,8 +85,8 @@ export default function SingerScreen() {
   const singerImage = getImageUrl(singer?.image || (Array.isArray(image) ? image[0] : image));
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0d1b27" />
+    <LinearGradient colors={['#0f172a', '#1e293b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#0f172a" />
       <View style={styles.header}>
         <Pressable style={styles.homeButton} onPress={() => router.replace('/')}>
           <Text style={styles.homeButtonText}>⌂ خانه</Text>
@@ -96,7 +97,7 @@ export default function SingerScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {loading && (
           <View style={styles.state}>
-            <ActivityIndicator size="large" color="#37d6c0" />
+            <ActivityIndicator size="large" color="#22c55e" />
             <Text style={styles.muted}>در حال دریافت اطلاعات خواننده...</Text>
           </View>
         )}
@@ -142,38 +143,38 @@ export default function SingerScreen() {
           </>
         )}
       </ScrollView>
-    </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0d1b27' },
+  container: { flex: 1, backgroundColor: '#0f172a' },
   header: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  homeButton: { backgroundColor: '#193d43', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11 },
-  homeButtonText: { color: '#37d6c0', fontSize: 12, fontWeight: '700' },
+  homeButton: { backgroundColor: '#14532d', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 11 },
+  homeButtonText: { color: '#22c55e', fontSize: 12, fontWeight: '700' },
   headerTitle: { color: '#fff', fontSize: 19, fontWeight: '800' },
   content: { paddingHorizontal: 16, paddingBottom: 35 },
-  profile: { alignItems: 'center', paddingVertical: 24, paddingHorizontal: 18, backgroundColor: '#142634', borderColor: '#233d4d', borderWidth: 1, borderRadius: 20, marginBottom: 27 },
-  singerImage: { width: 116, height: 116, borderRadius: 58, borderWidth: 2, borderColor: '#37d6c0', backgroundColor: '#233b4b' },
+  profile: { alignItems: 'center', paddingVertical: 24, paddingHorizontal: 18, backgroundColor: '#1e293b', borderColor: '#334155', borderWidth: 1, borderRadius: 20, marginBottom: 27 },
+  singerImage: { width: 116, height: 116, borderRadius: 58, borderWidth: 2, borderColor: '#fbbf24', backgroundColor: '#1e293b' },
   singerName: { color: '#fff', fontSize: 21, fontWeight: '800', marginTop: 15 },
-  singerMeta: { color: '#37d6c0', fontSize: 12, marginTop: 7 },
-  bio: { color: '#a4b4c0', fontSize: 12, lineHeight: 23, textAlign: 'center', marginTop: 14 },
+  singerMeta: { color: '#22c55e', fontSize: 12, marginTop: 7 },
+  bio: { color: '#cbd5e1', fontSize: 12, lineHeight: 23, textAlign: 'center', marginTop: 14 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   sectionTitle: { color: '#fff', fontSize: 17, fontWeight: '800' },
-  count: { color: '#8295a5', fontSize: 11 },
+  count: { color: '#94a3b8', fontSize: 11 },
   songsList: { gap: 10 },
-  songCard: { minHeight: 76, flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 15, backgroundColor: '#142634', borderWidth: 1, borderColor: '#233d4d' },
-  songCover: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#233b4b' },
+  songCard: { minHeight: 76, flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: 15, backgroundColor: '#1e293b', borderWidth: 1, borderColor: '#334155' },
+  songCover: { width: 54, height: 54, borderRadius: 10, backgroundColor: '#1e293b' },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
-  placeholderText: { color: '#37d6c0', fontSize: 25 },
+  placeholderText: { color: '#22c55e', fontSize: 25 },
   songInfo: { flex: 1, marginHorizontal: 12, alignItems: 'flex-end' },
   songTitle: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  songSubtitle: { color: '#8295a5', fontSize: 10, marginTop: 6 },
-  playIcon: { width: 35, height: 35, borderRadius: 12, backgroundColor: '#193d43', alignItems: 'center', justifyContent: 'center' },
-  playText: { color: '#37d6c0', fontSize: 13 },
+  songSubtitle: { color: '#94a3b8', fontSize: 10, marginTop: 6 },
+  playIcon: { width: 35, height: 35, borderRadius: 12, backgroundColor: '#14532d', alignItems: 'center', justifyContent: 'center' },
+  playText: { color: '#22c55e', fontSize: 13 },
   state: { alignItems: 'center', paddingTop: 65, gap: 14 },
-  muted: { color: '#8295a5', textAlign: 'center', fontSize: 12, marginTop: 14 },
+  muted: { color: '#94a3b8', textAlign: 'center', fontSize: 12, marginTop: 14 },
   error: { color: '#ff9a8b', textAlign: 'center', fontSize: 13 },
-  retry: { backgroundColor: '#193d43', borderRadius: 10, paddingHorizontal: 18, paddingVertical: 10 },
-  retryText: { color: '#37d6c0', fontWeight: '700' },
+  retry: { backgroundColor: '#14532d', borderRadius: 10, paddingHorizontal: 18, paddingVertical: 10 },
+  retryText: { color: '#22c55e', fontWeight: '700' },
 });
