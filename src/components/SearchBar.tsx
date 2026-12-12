@@ -1,33 +1,16 @@
-
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
-    ActivityIndicator,
-    FlatList,
-    Image,
-    Pressable,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
-
-const SEARCH_API = 'https://moonshid.com/moonshidapp/search-api.php?q=';
-const SITE_URL = 'https://moonshid.com/';
-
-type SearchResult = {
-  type: 'song' | 'singer' | 'album';
-  title: string;
-  subtitle: string;
-  image: string;
-  url: string;
-  badge: string;
-};
-
-type SearchResponse = {
-  success: boolean;
-  results: SearchResult[];
-};
+import { searchContent, SITE_URL, type SearchResult } from '../lib/api';
 
 type SearchBarProps = {
   placeholder?: string;
@@ -61,24 +44,14 @@ export default function SearchBar({
     const timer = setTimeout(async () => {
       try {
         setLoading(true);
-
-        const response = await fetch(
-          `${SEARCH_API}${encodeURIComponent(value)}`,
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data: SearchResponse = await response.json();
+        const data = await searchContent(value, controller.signal);
 
         if (!controller.signal.aborted) {
-          setResults(data.success ? data.results : []);
+          setResults(data);
           setShowResults(true);
         }
       } catch (error: any) {
-        if (error.name !== 'AbortError') {
+        if (error?.name !== 'AbortError') {
           console.error('Search error:', error);
           setResults([]);
           setShowResults(true);
@@ -98,7 +71,6 @@ export default function SearchBar({
 
   function openSearch(value: string) {
     const searchText = value.trim();
-
     if (searchText.length < 2) return;
 
     controllerRef.current?.abort();
@@ -110,13 +82,9 @@ export default function SearchBar({
     });
   }
 
-  function getImageUrl(path: string) {
+  function getImageUrl(path: string | null) {
     if (!path) return '';
-
-    if (path.startsWith('http://') || path.startsWith('https://')) {
-      return path;
-    }
-
+    if (/^https?:\/\//i.test(path)) return path;
     return `${SITE_URL}${path.replace(/^\/+/, '')}`;
   }
 
@@ -142,10 +110,7 @@ export default function SearchBar({
         onPress={() => openSearch(item.title)}
       >
         {imageUrl ? (
-          <Image
-            source={{ uri: imageUrl }}
-            style={styles.resultImage}
-          />
+          <Image source={{ uri: imageUrl }} style={styles.resultImage} />
         ) : (
           <View style={styles.imagePlaceholder} />
         )}
@@ -154,7 +119,6 @@ export default function SearchBar({
           <Text style={styles.resultTitle} numberOfLines={1}>
             {item.title}
           </Text>
-
           <Text style={styles.resultSubtitle} numberOfLines={1}>
             {item.subtitle}
           </Text>
@@ -215,7 +179,7 @@ export default function SearchBar({
               <FlatList
                 data={results}
                 keyExtractor={(item, index) =>
-                  `${item.type}-${item.url}-${index}`
+                  `${item.type}-${item.id ?? item.url}-${index}`
                 }
                 renderItem={renderResult}
                 keyboardShouldPersistTaps="handled"
@@ -226,16 +190,12 @@ export default function SearchBar({
                 style={styles.viewAllButton}
                 onPress={() => openSearch(query)}
               >
-                <Text style={styles.viewAllText}>
-                  مشاهده نتایج جستجو
-                </Text>
+                <Text style={styles.viewAllText}>مشاهده نتایج جستجو</Text>
               </Pressable>
             </>
           ) : (
             !loading && (
-              <Text style={styles.emptyText}>
-                نتیجه‌ای پیدا نشد
-              </Text>
+              <Text style={styles.emptyText}>نتیجه‌ای پیدا نشد</Text>
             )
           )}
         </View>
