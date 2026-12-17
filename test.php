@@ -54,8 +54,8 @@
     --fta-text-main: #333333;
     /* Dark gray for text */
     --fta-text-muted: #666666;
-    --fta-accent: #F26419;
-    /* Your brand orange/red */
+    --fta-accent: #D32F2F;
+    /* Corporate red */
 
     position: sticky;
     top: 0;
@@ -65,12 +65,12 @@
     padding: 0;
 
     background: var(--fta-bg);
-    /* خط بسیار ظریف در پایین هدر */
     border-bottom: 1px solid #eaeaea;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    /* سایه بسیار ملایم */
 
     font-family: 'Vazirmatn', sans-serif !important;
+    direction: rtl;
+    /* راست‌چین برای فارسی */
 }
 
 .fta-header * {
@@ -87,7 +87,7 @@
 .fta-header-container {
     width: 100%;
     max-width: 1400px;
-    min-height: 90px;
+    min-height: 100px;
     margin: 0 auto;
     padding: 0 40px;
 
@@ -104,14 +104,14 @@
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    gap: 12px;
+    gap: 14px;
     color: var(--fta-text-main) !important;
 }
 
 .fta-logo-image {
     display: block;
-    width: 55px;
-    height: 55px;
+    width: 72px;
+    height: 72px;
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -159,7 +159,6 @@
     display: flex;
     align-items: center;
     gap: 40px;
-    /* فاصله بین آیتم‌های منو */
     list-style: none !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -183,7 +182,6 @@
     transition: color 0.25s ease;
 }
 
-/* افکت هاور: تغییر رنگ به تیره‌تر بدون خط زیرین */
 .fta-nav-menu li a:hover {
     color: var(--fta-text-main) !important;
 }
@@ -208,13 +206,11 @@
     display: flex;
     align-items: center;
     width: 40px;
-    /* بسته در حالت عادی */
     height: 40px;
     padding: 0 10px;
     background: transparent;
     border: 1px solid #eaeaea;
     border-radius: 50px;
-    /* کاملا گرد */
     transition: width 0.3s ease, border-color 0.3s ease;
     overflow: hidden;
 }
@@ -222,7 +218,6 @@
 .fta-search-form:focus-within,
 .fta-search-form:hover {
     width: 180px;
-    /* باز شدن هنگام هاور */
     border-color: #ccc;
 }
 
@@ -279,7 +274,6 @@
     padding: 12px 28px;
     border: 2px solid var(--fta-accent);
     border-radius: 50px;
-    /* شکل قرصی/دکمه‌ای */
     color: var(--fta-accent);
     font-size: 14px;
     font-weight: 700;
@@ -343,7 +337,7 @@
 ========================================= */
 @media (max-width: 1100px) {
     .fta-header-container {
-        min-height: 75px;
+        min-height: 85px;
         padding: 0 20px;
         gap: 15px;
     }
@@ -352,7 +346,6 @@
         display: inline-flex;
         flex-shrink: 0;
         order: 3;
-        /* انتقال به سمت راست */
     }
 
     .fta-actions-area {
@@ -363,7 +356,6 @@
 
     .fta-contact-btn {
         display: none;
-        /* مخفی کردن دکمه در موبایل برای جلوگیری از شلوغی */
     }
 
     .fta-nav-area {
@@ -372,7 +364,7 @@
         top: 100%;
         left: 0;
         width: 100%;
-        max-height: calc(100vh - 75px);
+        max-height: calc(100vh - 85px);
         overflow-y: auto;
         padding: 20px;
         flex-direction: column;
@@ -443,12 +435,17 @@
 ========================================= */
 @media (max-width: 480px) {
     .fta-header-container {
+        min-height: 72px;
         padding: 0 15px;
     }
 
+    .fta-logo-area {
+        gap: 10px;
+    }
+
     .fta-logo-image {
-        width: 40px;
-        height: 40px;
+        width: 52px;
+        height: 52px;
     }
 
     .fta-company-name {
@@ -472,34 +469,45 @@
     <div class="fta-header-container">
 
         <!-- 1. LOGO (Left) -->
-        <a href="<?php echo esc_url(home_url('/')); ?>" class="fta-logo-area" aria-label="Faraz Tosseh Atin Home">
+        <a href="<?php echo esc_url(home_url('/')); ?>" class="fta-logo-area"
+            aria-label="<?php esc_attr_e('فراز توسعه آتین - صفحه اصلی', 'fta'); ?>">
             <img src="https://ftatin.com/wp-content/uploads/2026/12/cropped-image_2026-11-29_08-20-14-removebg-preview.png"
-                alt="Faraz Tosseh Atin Logo" class="fta-logo-image" width="55" height="55">
+                alt="<?php esc_attr_e('لوگوی فراز توسعه آتین', 'fta'); ?>" class="fta-logo-image" width="72"
+                height="72">
             <div class="fta-site-title">
-                <span class="fta-company-name">FARAZ TOSSEH ATIN</span>
-                <span class="fta-company-subtitle">FTA Engineering Co.</span>
-                <!-- <span class="fta-company-subtitle">FTA</span> -->
+                <span class="fta-company-name"><?php esc_html_e('فراز توسعه آتین', 'fta'); ?></span>
+                <span class="fta-company-subtitle"><?php esc_html_e('شرکت مهندسی فراز توسعه', 'fta'); ?></span>
             </div>
         </a>
 
         <!-- 2. MAIN NAVIGATION (Center) -->
         <div class="fta-nav-area" id="fta-nav-area">
-            <nav class="fta-main-navigation" aria-label="Main navigation">
+            <nav class="fta-main-navigation" aria-label="<?php esc_attr_e('منوی اصلی', 'fta'); ?>">
                 <ul class="fta-nav-menu">
-                    <li><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-                    <li><a href="<?php echo esc_url(home_url('about-us')); ?>">About us</a></li>
-                    <li><a href="<?php echo esc_url(home_url('products')); ?>">Products &amp; Services</a></li>
-                    <li><a href="<?php echo esc_url(home_url('/#news')); ?>">News &amp; Events</a></li>
-                    <li><a href="<?php echo esc_url(home_url('contacts')); ?>">Contact Us</a></li>
+                    <li><a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('صفحه اصلی', 'fta'); ?></a>
+                    </li>
+                    <li><a
+                            href="<?php echo esc_url(home_url('about-us')); ?>"><?php esc_html_e('درباره ما', 'fta'); ?></a>
+                    </li>
+                    <li><a
+                            href="<?php echo esc_url(home_url('products')); ?>"><?php esc_html_e('محصولات و خدمات', 'fta'); ?></a>
+                    </li>
+                    <li><a
+                            href="<?php echo esc_url(home_url('news')); ?>"><?php esc_html_e('اخبار و رویدادها', 'fta'); ?></a>
+                    </li>
+                    <li><a
+                            href="<?php echo esc_url(home_url('contacts')); ?>"><?php esc_html_e('تماس با ما', 'fta'); ?></a>
+                    </li>
                 </ul>
             </nav>
 
             <!-- Search Box (Moved inside Nav area for mobile) -->
             <div class="fta-search-box">
                 <form role="search" method="get" class="fta-search-form" action="<?php echo esc_url(home_url('/')); ?>">
-                    <input type="search" class="fta-search-field" placeholder="Search..."
-                        value="<?php echo esc_attr(get_search_query()); ?>" name="s" aria-label="Search the website">
-                    <button type="submit" class="fta-search-submit" aria-label="Search">
+                    <input type="search" class="fta-search-field" placeholder="<?php esc_attr_e('جستجو...', 'fta'); ?>"
+                        value="<?php echo esc_attr(get_search_query()); ?>" name="s"
+                        aria-label="<?php esc_attr_e('جستجو در سایت', 'fta'); ?>">
+                    <button type="submit" class="fta-search-submit" aria-label="<?php esc_attr_e('جستجو', 'fta'); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" />
@@ -514,12 +522,13 @@
         <div class="fta-actions-area">
             <!-- Contact Us Button -->
             <a href="<?php echo esc_url(home_url('/#contacts')); ?>" class="fta-contact-btn">
-                CONTACT US
+                <?php esc_html_e('تماس با ما', 'fta'); ?>
             </a>
 
             <!-- Mobile Menu Button -->
-            <button type="button" class="fta-mobile-toggle" id="fta-mobile-btn" aria-label="Open menu"
-                aria-expanded="false" aria-controls="fta-nav-area">
+            <button type="button" class="fta-mobile-toggle" id="fta-mobile-btn"
+                aria-label="<?php esc_attr_e('باز کردن منو', 'fta'); ?>" aria-expanded="false"
+                aria-controls="fta-nav-area">
                 <svg class="fta-icon-menu" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -543,7 +552,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function closeMenu() {
         navArea.classList.remove('active');
         mobileBtn.setAttribute('aria-expanded', 'false');
-        mobileBtn.setAttribute('aria-label', 'Open menu');
+        mobileBtn.setAttribute('aria-label', '<?php esc_attr_e('باز کردن منو', 'fta'); ?>');
     }
 
     mobileBtn.addEventListener('click', function() {
@@ -553,7 +562,7 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             navArea.classList.add('active');
             mobileBtn.setAttribute('aria-expanded', 'true');
-            mobileBtn.setAttribute('aria-label', 'Close menu');
+            mobileBtn.setAttribute('aria-label', '<?php esc_attr_e('بستن منو', 'fta'); ?>');
         }
     });
 

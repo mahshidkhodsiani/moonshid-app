@@ -141,14 +141,28 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     async (song: PlayableSong) => {
       try {
         let audioPath = song.audio;
+
         if (!audioPath && song.id > 0) {
           const response = await fetch(`${APP_API_URL}/song-api.php?id=${song.id}`);
           if (!response.ok) throw new Error(`Song API Error: ${response.status}`);
           const data: any = await response.json();
           audioPath = data?.song?.audio ?? data?.song?.song_file ?? null;
         }
+
         if (!audioPath) throw new Error(`فایل صوتی برای «${song.title}» پیدا نشد.`);
-        setCurrentSong({ ...song, audio: audioPath });
+
+        const playableSong = { ...song, audio: audioPath };
+        const artworkUrl = resolveImageUrl(playableSong.cover ?? playableSong.image) ?? undefined;
+
+        // فعال‌سازی کنترل‌های رسانه‌ای اندروید و نمایش مشخصات آهنگ روی صفحه قفل
+        player.setActiveForLockScreen(true, {
+          title: playableSong.title,
+          artist: playableSong.singer?.name ?? playableSong.subtitle ?? 'مونشید',
+          albumTitle: 'Moonshid',
+          artworkUrl,
+        });
+
+        setCurrentSong(playableSong);
         finishHandled.current = false;
         player.replace(resolveAudioUrl(audioPath));
         player.play();
@@ -181,6 +195,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const playNext = useCallback(() => playAt(queueIndex + 1), [playAt, queueIndex]);
+
   const playPrevious = useCallback(() => {
     if (status.currentTime > 3) {
       player.seekTo(0);
@@ -204,6 +219,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
 
   const stopPlayback = useCallback(() => {
     player.pause();
+    player.clearLockScreenControls();
     player.seekTo(0);
     setCurrentSong(null);
   }, [player]);
